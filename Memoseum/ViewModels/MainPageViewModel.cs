@@ -1,31 +1,53 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Memoseum.Models;
+using System.Collections.ObjectModel;
 
-namespace Memoseum.ViewModels
+namespace Memoseum.ViewModels;
+
+/// <summary>
+/// Sample ViewModel using CommunityToolkit.Mvvm source generators.
+/// Uses <see cref="ObservableProperty"/> for change notification and
+/// <see cref="RelayCommand"/> for command binding.
+/// </summary>
+public partial class MainPageViewModel : ObservableObject
 {
-    /// <summary>
-    /// Sample ViewModel using CommunityToolkit.Mvvm source generators.
-    /// Uses <see cref="ObservableProperty"/> for change notification and
-    /// <see cref="RelayCommand"/> for command binding.
-    /// </summary>
-    public partial class MainPageViewModel : ObservableObject
+    private readonly IEntryRepository _repo;
+    public MainPageViewModel(IEntryRepository repo)
     {
-        [ObservableProperty]
-        private string _greeting = "Hello, WinUI!";
+        _repo = repo;
+    }
 
-        [ObservableProperty]
-        private int _counter;
+    public ObservableCollection<Entry> Entries { get; } = new();
 
-        [RelayCommand]
-        private void Increment()
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(AddCommand))]
+    private string newTitle = string.Empty;
+
+    [RelayCommand]
+    private async Task LoadAsync()
+    {
+        List<Entry> entries = await _repo.GetAllAsync();
+        Entries.Clear();
+        foreach (Entry entry in entries)
         {
-            Counter++;
+            Entries.Add(entry);
         }
+    }
 
-        [RelayCommand]
-        private void Decrement()
+    [RelayCommand(CanExecute = nameof(CanAdd))]
+    private async Task AddAsync()
+    {
+        Entry entry = new Entry
         {
-            Counter--;
-        }
+            Title = NewTitle.Trim()
+        };
+        await _repo.AddAsync(entry);
+        Entries.Insert(0, entry);
+        NewTitle = string.Empty;
+    }
+
+    private bool CanAdd() {
+        return !string.IsNullOrWhiteSpace(NewTitle);
     }
 }

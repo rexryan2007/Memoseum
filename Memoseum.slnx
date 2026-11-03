@@ -4,6 +4,7 @@
     <Platform Name="x64" />
     <Platform Name="x86" />
   </Configurations>
+  <Project Path="Memoseum.Data/Memoseum.Data.csproj" Id="73220a32-49d3-455e-b016-e90cebea05be" />
   <Project Path="Memoseum/Memoseum.csproj">
     <Platform Solution="*|ARM64" Project="ARM64" />
     <Platform Solution="*|x64" Project="x64" />

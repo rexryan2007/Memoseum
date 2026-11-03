@@ -1,3 +1,7 @@
+using Memoseum.Data;
+using Memoseum.ViewModels;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Data;
@@ -36,20 +40,35 @@ namespace Memoseum
         public static nint WindowHandle =>
             WinRT.Interop.WindowNative.GetWindowHandle(Window);
 
+
+        public static IServiceProvider Services { get; private set; } = null!;
         /// <summary>
         /// Initializes the singleton application object.
         /// </summary>
         public App()
         {
             InitializeComponent();
+
+            var dbPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Memoseum", "memoseum.db");
+            Directory.CreateDirectory(Path.GetDirectoryName(dbPath)!);
+
+            var services = new ServiceCollection();
+            services.AddDbContextFactory<MemoseumDb>(x => x.UseSqlite($"Data Source={dbPath}"));
+            services.AddSingleton<IEntryRepository, EfEntryRepository>();
+            services.AddTransient<MainPageViewModel>();
+            Services = services.BuildServiceProvider();
         }
 
         /// <summary>
         /// Invoked when the application is launched.
         /// </summary>
         /// <param name="args">Details about the launch request and process.</param>
-        protected override void OnLaunched(Microsoft.UI.Xaml.LaunchActivatedEventArgs args)
+        protected override void OnLaunched(LaunchActivatedEventArgs args)
         {
+            using (var db = Services.GetRequiredService<IDbContextFactory<MemoseumDb>>().CreateDbContext())
+            {
+                db.Database.Migrate();
+            }
             Window = new MainWindow();
             DispatcherQueue = Microsoft.UI.Dispatching.DispatcherQueue.GetForCurrentThread();
             Window.Activate();
