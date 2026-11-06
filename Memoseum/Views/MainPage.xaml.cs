@@ -1,3 +1,4 @@
+using Memoseum.Models;
 using Memoseum.ViewModels;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.UI.Xaml;
