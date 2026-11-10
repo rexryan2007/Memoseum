@@ -3,8 +3,18 @@
 namespace Memoseum.Models;
 public class Entry
 {
-    public Guid Id { get; set; } = Guid.NewGuid();
-    public string Title { get; set; } = string.Empty;
-    public DateTime CreatedAtUtc { get; set; } = DateTime.UtcNow;
-    public ObservableCollection<Tag> Tags { get; set; } = new();
+    public Guid Id { get; init; } = Guid.NewGuid();
+    public string Title { get; init; } = string.Empty;
+    public DateTime CreatedAtUtc { get; init; } = DateTime.UtcNow;
+    public DateOnly EntryDate { get; init; }
+    public int WordCount { get; init; }
+    public int PointsEarned { get; init; }
+
+    public Guid? TemplateId { get; init; }
+    public Template? Template { get; init; }
+
+    public ObservableCollection<Tag> Tags { get; init; } = new();
+    public List<EntryAnswer> Answers { get; init; } = new();
+    public List<Entry> Cites { get; init; } = new();
+    public List<Entry> CitedBy { get; init; } = new();
 }
