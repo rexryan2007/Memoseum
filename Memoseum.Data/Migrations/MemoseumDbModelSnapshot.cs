@@ -17,6 +17,21 @@ namespace Memoseum.Data.Migrations
 #pragma warning disable 612, 618
             modelBuilder.HasAnnotation("ProductVersion", "10.0.15");
 
+            modelBuilder.Entity("EntryEntry", b =>
+                {
+                    b.Property<Guid>("CitedById")
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("CitesId")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("CitedById", "CitesId");
+
+                    b.HasIndex("CitesId");
+
+                    b.ToTable("EntryEntry");
+                });
+
             modelBuilder.Entity("EntryTag", b =>
                 {
                     b.Property<Guid>("EntriesId")
@@ -41,18 +56,79 @@ namespace Memoseum.Data.Migrations
                     b.Property<DateTime>("CreatedAtUtc")
                         .HasColumnType("TEXT");
 
+                    b.Property<DateOnly>("EntryDate")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("PointsEarned")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<Guid?>("TemplateId")
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("Title")
                         .IsRequired()
                         .HasColumnType("TEXT");
+
+                    b.Property<int>("WordCount")
+                        .HasColumnType("INTEGER");
 
                     b.HasKey("Id");
 
                     b.HasIndex("CreatedAtUtc");
 
+                    b.HasIndex("EntryDate");
+
+                    b.HasIndex("TemplateId");
+
                     b.ToTable("Entries");
                 });
 
-            modelBuilder.Entity("Tag", b =>
+            modelBuilder.Entity("Memoseum.Models.EntryAnswer", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("EntryId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("IsFilled")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("PlainText")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("PointsAwarded")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Prompt")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("RichText")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<Guid?>("TemplateFieldId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("WordCount")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EntryId");
+
+                    b.HasIndex("TemplateFieldId");
+
+                    b.ToTable("EntryAnswers");
+                });
+
+            modelBuilder.Entity("Memoseum.Models.Tag", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -70,6 +146,96 @@ namespace Memoseum.Data.Migrations
                     b.ToTable("Tags");
                 });
 
+            modelBuilder.Entity("Memoseum.Models.Template", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("IsArchived")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Templates");
+                });
+
+            modelBuilder.Entity("Memoseum.Models.TemplateField", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("MinWordCount")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("PointsForCompletion")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Prompt")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<Guid>("TemplateId")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TemplateId");
+
+                    b.ToTable("TemplateFields");
+                });
+
+            modelBuilder.Entity("Memoseum.Models.UserSettings", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("DailyPointQuota")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<double>("PointsPerWord")
+                        .HasColumnType("REAL");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("UserSettings");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            DailyPointQuota = 100,
+                            PointsPerWord = 0.10000000000000001
+                        });
+                });
+
+            modelBuilder.Entity("EntryEntry", b =>
+                {
+                    b.HasOne("Memoseum.Models.Entry", null)
+                        .WithMany()
+                        .HasForeignKey("CitedById")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Memoseum.Models.Entry", null)
+                        .WithMany()
+                        .HasForeignKey("CitesId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("EntryTag", b =>
                 {
                     b.HasOne("Memoseum.Models.Entry", null)
@@ -78,11 +244,59 @@ namespace Memoseum.Data.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("Tag", null)
+                    b.HasOne("Memoseum.Models.Tag", null)
                         .WithMany()
                         .HasForeignKey("TagsId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("Memoseum.Models.Entry", b =>
+                {
+                    b.HasOne("Memoseum.Models.Template", "Template")
+                        .WithMany()
+                        .HasForeignKey("TemplateId");
+
+                    b.Navigation("Template");
+                });
+
+            modelBuilder.Entity("Memoseum.Models.EntryAnswer", b =>
+                {
+                    b.HasOne("Memoseum.Models.Entry", "Entry")
+                        .WithMany("Answers")
+                        .HasForeignKey("EntryId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Memoseum.Models.TemplateField", "TemplateField")
+                        .WithMany()
+                        .HasForeignKey("TemplateFieldId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("Entry");
+
+                    b.Navigation("TemplateField");
+                });
+
+            modelBuilder.Entity("Memoseum.Models.TemplateField", b =>
+                {
+                    b.HasOne("Memoseum.Models.Template", "Template")
+                        .WithMany("Fields")
+                        .HasForeignKey("TemplateId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Template");
+                });
+
+            modelBuilder.Entity("Memoseum.Models.Entry", b =>
+                {
+                    b.Navigation("Answers");
+                });
+
+            modelBuilder.Entity("Memoseum.Models.Template", b =>
+                {
+                    b.Navigation("Fields");
                 });
 #pragma warning restore 612, 618
         }

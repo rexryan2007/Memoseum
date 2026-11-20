@@ -56,6 +56,10 @@ namespace Memoseum
             services.AddDbContextFactory<MemoseumDb>(x => x.UseSqlite($"Data Source={dbPath}"));
             services.AddSingleton<IEntryRepository, EfEntryRepository>();
             services.AddSingleton<ITagRepository, EfTagRepository>();
+            services.AddSingleton<ITemplateRepository, EfTemplateRepository>();
+            services.AddSingleton<IUserSettingsRepository, EfUserSettingsRepository>();
+            services.AddSingleton<IStatsService, EfStatsService>();
+            services.AddSingleton<ScoringService>();
             services.AddTransient<MainPageViewModel>();
             Services = services.BuildServiceProvider();
         }

@@ -63,12 +63,6 @@ public partial class MainPageViewModel : ObservableObject
         Entries.Clear();
         foreach (Entry entry in entries)
         {
-            //bindings only react if tags are an ObservableCollection
-            //force it
-            if (entry.Tags is not ObservableCollection<Tag>)
-            {
-                entry.Tags = new ObservableCollection<Tag>(entry.Tags);
-            }
             Entries.Add(entry);
         }
         Tags.Clear();
