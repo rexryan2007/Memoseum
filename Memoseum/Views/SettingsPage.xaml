@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Page x:Class="Memoseum.Views.SettingsPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+      mc:Ignorable="d"
+      Loaded="Page_Loaded">
+
+    <ScrollViewer>
+        <StackPanel>
+
+            <Button Content="← Back"
+                    Command="{x:Bind ViewModel.GoBackCommand}" />
+
+            <TextBlock Text="Settings"/>
+
+            <NumberBox Header="Points Per Word"
+                       Minimum="1"
+                       SpinButtonPlacementMode="Inline"
+                       Value="{x:Bind ViewModel.PointsPerWord, Mode=TwoWay}" />
+
+            <NumberBox Header="Daily Point Goal"
+                       Minimum="1"
+                       SpinButtonPlacementMode="Inline"
+                       Value="{x:Bind ViewModel.DailyPointQuota, Mode=TwoWay}" />
+
+            <StackPanel Orientation="Horizontal"
+                        VerticalAlignment="Center">
+                <Button Content="Save Settings"
+                        Command="{x:Bind ViewModel.SaveCommand}" />
+                <TextBlock Text="{x:Bind ViewModel.StatusMessage, Mode=OneWay}"
+                           VerticalAlignment="Center" />
+            </StackPanel>
+
+        </StackPanel>
+    </ScrollViewer>
+</Page>

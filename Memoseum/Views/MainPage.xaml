@@ -1,27 +1,32 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<Page
-    x:Name="RootPage"
-    x:Class="Memoseum.Views.MainPage"
-    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-    xmlns:models="using:Memoseum.Models"
-    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-    mc:Ignorable="d"
-    Loaded="Page_Loaded">
+<Page x:Name="RootPage"
+      x:Class="Memoseum.Views.MainPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+      xmlns:models="using:Memoseum.Models"
+      xmlns:viewmodels="using:Memoseum.ViewModels"
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+      mc:Ignorable="d"
+      Loaded="Page_Loaded">
 
     <StackPanel HorizontalAlignment="Center"
-                VerticalAlignment="Center"
-                Spacing="16">
-        <TextBox PlaceholderText="Entry title"
-                 Text="{x:Bind ViewModel.EntryTitle, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                VerticalAlignment="Center">
+        <StackPanel Orientation="Horizontal"
+                    HorizontalAlignment="Right">
+            <Button Content="Open Entry"
+                    Command="{x:Bind ViewModel.NavigateToEntryCommand}" />
+            <Button Content="Create Entry"
+                    Command="{x:Bind ViewModel.NavigateToCreateEntryCommand}" />
+            <Button Content="Create Template"
+                    Command="{x:Bind ViewModel.NavigateToCreateTemplateCommand}" />
+            <Button Content="Settings"
+                    Command="{x:Bind ViewModel.NavigateToSettingsCommand}" />
+        </StackPanel>
         <TextBox PlaceholderText="New tag name"
                  Text="{x:Bind ViewModel.TagName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
         <StackPanel Orientation="Horizontal"
-                    HorizontalAlignment="Center"
-                    Spacing="8">
-            <Button Content="Add Entry"
-                    Command="{x:Bind ViewModel.AddEntryCommand}" />
+                    HorizontalAlignment="Center">
             <Button Content="Add Tag"
                     Command="{x:Bind ViewModel.AddTagCommand}" />
         </StackPanel>
@@ -57,11 +62,11 @@
         <ListView ItemsSource="{x:Bind ViewModel.Entries}"
                   SelectedItem="{x:Bind ViewModel.SelectedEntry, Mode=TwoWay}">
             <ListView.ItemTemplate>
-                <DataTemplate x:DataType="models:Entry">
+                <DataTemplate x:DataType="viewmodels:EntryListItem">
                     <StackPanel>
-                        <TextBlock Text="{x:Bind Title}" />
-                        <TextBlock Text="{x:Bind CreatedAtUtc}" />
-                        <ItemsRepeater ItemsSource="{x:Bind Tags, Mode=OneWay}">
+                        <TextBlock Text="{x:Bind Entry.Title}" />
+                        <TextBlock Text="{x:Bind CreatedAtLocal}" />
+                        <ItemsRepeater ItemsSource="{x:Bind Entry.Tags, Mode=OneWay}">
                             <ItemsRepeater.Layout>
                                 <StackLayout Orientation="Horizontal" />
                             </ItemsRepeater.Layout>

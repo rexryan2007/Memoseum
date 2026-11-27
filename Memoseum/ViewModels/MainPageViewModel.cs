@@ -1,25 +1,40 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Memoseum.Data.Services;
 using Memoseum.Models;
-using Microsoft.EntityFrameworkCore.Query.SqlExpressions;
+using Memoseum.Services;
 using System.Collections.ObjectModel;
 using System.Diagnostics;
 
 namespace Memoseum.ViewModels;
 
-/// <summary>
-/// Sample ViewModel using CommunityToolkit.Mvvm source generators.
-/// Uses <see cref="ObservableProperty"/> for change notification and
-/// <see cref="RelayCommand"/> for command binding.
-/// </summary>
+//had to create this class so that i can represent local time instead of utc
+public class EntryListItem
+{
+    public Entry Entry { get; }
+    public DateTime CreatedAtLocal => Entry.CreatedAtUtc.ToLocalTime();
+
+    public EntryListItem(Entry entry)
+    {
+        Entry = entry;
+    }
+}
+
 public partial class MainPageViewModel : ObservableObject
 {
     private readonly IEntryRepository _entryRepository;
     private readonly ITagRepository _tagRepository;
-    public MainPageViewModel(IEntryRepository entryRepository, ITagRepository tagRepository)
+    private readonly IUserSettingsRepository _settingsRepository;
+    private readonly ScoringService _scoring;
+    private readonly INavigationService _navigationService;
+
+    public MainPageViewModel(IEntryRepository entryRepository, ITagRepository tagRepository, IUserSettingsRepository settingsRepository, ScoringService scoring, INavigationService navigationService)
     {
         _entryRepository = entryRepository;
         _tagRepository = tagRepository;
+        _settingsRepository = settingsRepository;
+        _scoring = scoring;
+        _navigationService = navigationService;
         //notifications not active on collection change by default
         //must induce manually
         ActiveFilterTags.CollectionChanged += (_, _) =>
@@ -29,16 +44,12 @@ public partial class MainPageViewModel : ObservableObject
         };
     }
 
-    public ObservableCollection<Entry> Entries { get; } = new();
+    public ObservableCollection<EntryListItem> Entries { get; } = new();
     public ObservableCollection<Tag> Tags { get; } = new();
-    public ObservableCollection<Tag> ActiveFilterTags { get;  } = new();
+    public ObservableCollection<Tag> ActiveFilterTags { get; } = new();
 
     [ObservableProperty]
     private bool matchAll = false;
-
-    [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(AddEntryCommand))]
-    private string entryTitle = string.Empty;
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(AddTagCommand))]
@@ -47,7 +58,8 @@ public partial class MainPageViewModel : ObservableObject
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(AppendTagCommand))]
-    private Entry? selectedEntry;
+    [NotifyCanExecuteChangedFor(nameof(NavigateToEntryCommand))]
+    private EntryListItem? selectedEntry;
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(AppendTagCommand))]
@@ -63,31 +75,13 @@ public partial class MainPageViewModel : ObservableObject
         Entries.Clear();
         foreach (Entry entry in entries)
         {
-            Entries.Add(entry);
+            Entries.Add(new EntryListItem(entry));
         }
         Tags.Clear();
         foreach (Tag tag in tags)
         {
             Tags.Add(tag);
         }
-    }
-
-    private bool CanAddEntry()
-    {
-        return !string.IsNullOrWhiteSpace(EntryTitle);
-    }
-
-    [RelayCommand(CanExecute = nameof(CanAddEntry))]
-    private async Task AddEntryAsync()
-    {
-        Entry entry = new Entry
-        {
-            Title = EntryTitle.Trim(),
-            Tags = new ObservableCollection<Tag>()
-        };
-        await _entryRepository.AddAsync(entry);
-        Entries.Insert(0, entry);
-        EntryTitle = string.Empty;
     }
 
     private bool CanAddTag()
@@ -110,13 +104,18 @@ public partial class MainPageViewModel : ObservableObject
         {
             return false;
         }
-        return ActiveFilterTags.Any(active => !SelectedEntry.Tags.Any(existing => existing.Id == active.Id));
+        return ActiveFilterTags.Any(active => !SelectedEntry.Entry.Tags.Any(existing => existing.Id == active.Id));
     }
 
     [RelayCommand(CanExecute = nameof(CanAppendTag))]
     private async Task AppendTagAsync()
     {
-        var targetEntry = Entries.FirstOrDefault(e => e.Id == SelectedEntry.Id) ?? SelectedEntry;
+        if (SelectedEntry is null)
+        {
+            return;
+        }
+        var targetItem = Entries.FirstOrDefault(e => e.Entry.Id == SelectedEntry.Entry.Id) ?? SelectedEntry;
+        var targetEntry = targetItem.Entry;
         List<Tag> tagsToAppend = ActiveFilterTags.Where(active => !targetEntry.Tags.Any(existing => existing.Id == active.Id)).DistinctBy(t => t.Id).ToList();
         if (tagsToAppend.Count == 0)
         {
@@ -138,6 +137,10 @@ public partial class MainPageViewModel : ObservableObject
     [RelayCommand(CanExecute = nameof(CanAddFilterTag))]
     private void AddFilterTag()
     {
+        if (SelectedTag is null)
+        {
+            return;
+        }
         ActiveFilterTags.Add(SelectedTag);
         AddFilterTagCommand.NotifyCanExecuteChanged();
     }
@@ -156,5 +159,39 @@ public partial class MainPageViewModel : ObservableObject
         }
         ActiveFilterTags.Remove(match);
         AddFilterTagCommand.NotifyCanExecuteChanged();
+    }
+
+    private bool CanNavigateToEntry(EntryListItem? item)
+    {
+        return (item ?? SelectedEntry) is not null;
+    }
+
+    [RelayCommand(CanExecute = nameof(CanNavigateToEntry))]
+    private void NavigateToEntry(EntryListItem? item)
+    {
+        EntryListItem? target = item ?? SelectedEntry;
+        if (target is null)
+        {
+            return;
+        }
+        _navigationService.NavigateToEntryDetail(target.Entry.Id);
+    }
+
+    [RelayCommand]
+    private void NavigateToCreateEntry()
+    {
+        _navigationService.NavigateToCreateEntry();
+    }
+
+    [RelayCommand]
+    private void NavigateToCreateTemplate()
+    {
+        _navigationService.NavigateToCreateTemplate();
+    }
+
+    [RelayCommand]
+    private void NavigateToSettings()
+    {
+        _navigationService.NavigateToSettings();
     }
 }

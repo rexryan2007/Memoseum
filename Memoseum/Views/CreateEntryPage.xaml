@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Page x:Name="CreateEntryRoot"
+      x:Class="Memoseum.Views.CreateEntryPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+      xmlns:models="using:Memoseum.Models"
+      xmlns:viewmodels="using:Memoseum.ViewModels"
+      mc:Ignorable="d"
+      Loaded="Page_Loaded">
+
+    <ScrollViewer>
+        <StackPanel>
+
+            <StackPanel Orientation="Horizontal">
+                <Button Content="← Cancel"
+                        Command="{x:Bind ViewModel.CancelCommand}" />
+                <Button Content="Record Entry"
+                        Command="{x:Bind ViewModel.CreateEntryCommand}" />
+            </StackPanel>
+
+            <TextBlock Text="New Entry"/>
+
+            <TextBox Header="Entry Title"
+                     PlaceholderText="Give this entry a title..."
+                     Text="{x:Bind ViewModel.Title, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+
+            <CalendarDatePicker Header="Entry Date"
+                                Date="{x:Bind ViewModel.EntryDate, Mode=TwoWay}" />
+
+            <StackPanel Orientation="Horizontal"
+                        VerticalAlignment="Bottom">
+                <ComboBox Header="Template (Optional)"
+                          PlaceholderText="Freeform (No Template)"
+                          ItemsSource="{x:Bind ViewModel.Templates}"
+                          SelectedItem="{x:Bind ViewModel.SelectedTemplate, Mode=TwoWay}"
+                          DisplayMemberPath="Name" />
+                <Button Content="Clear"
+                        Command="{x:Bind ViewModel.ClearTemplateCommand}" />
+                <Button Content="+ Add Prompt"
+                        Command="{x:Bind ViewModel.AddCustomPromptCommand}" />
+            </StackPanel>
+
+            <StackPanel>
+                <StackPanel Orientation="Horizontal"
+                            VerticalAlignment="Bottom">
+                    <ComboBox Header="Attach Tags"
+                              ItemsSource="{x:Bind ViewModel.AvailableTags}"
+                              SelectedItem="{x:Bind ViewModel.SelectedTag, Mode=TwoWay}"
+                              DisplayMemberPath="Name" />
+                    <Button Content="Add Tag"
+                            Command="{x:Bind ViewModel.AddTagToEntryCommand}" />
+                    <TextBox Header="Or Create Tag"
+                             PlaceholderText="New tag..."
+                             Text="{x:Bind ViewModel.NewTagName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                    <Button Content="Create &amp; Attach"
+                            Command="{x:Bind ViewModel.CreateNewTagCommand}" />
+                </StackPanel>
+
+                <ItemsRepeater ItemsSource="{x:Bind ViewModel.SelectedTags}">
+                    <ItemsRepeater.Layout>
+                        <StackLayout Orientation="Horizontal"/>
+                    </ItemsRepeater.Layout>
+                    <ItemsRepeater.ItemTemplate>
+                        <DataTemplate x:DataType="models:Tag">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="{x:Bind Name}"
+                                           VerticalAlignment="Center" />
+                                <Button Content="×"
+                                        Command="{Binding ViewModel.RemoveTagFromEntryCommand, ElementName=CreateEntryRoot}"
+                                        CommandParameter="{x:Bind}" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </ItemsRepeater.ItemTemplate>
+                </ItemsRepeater>
+            </StackPanel>
+
+            <StackPanel>
+                <StackPanel Orientation="Horizontal"
+                            VerticalAlignment="Bottom">
+                    <ComboBox Header="Cite Entries"
+                              ItemsSource="{x:Bind ViewModel.AvailableEntries}"
+                              SelectedItem="{x:Bind ViewModel.SelectedCitationEntry, Mode=TwoWay}"
+                              DisplayMemberPath="Title" />
+                    <Button Content="Add Citation"
+                            Command="{x:Bind ViewModel.AddCitationCommand}" />
+                </StackPanel>
+
+                <ItemsRepeater ItemsSource="{x:Bind ViewModel.SelectedCitedEntries}">
+                    <ItemsRepeater.Layout>
+                        <StackLayout Orientation="Vertical"/>
+                    </ItemsRepeater.Layout>
+                    <ItemsRepeater.ItemTemplate>
+                        <DataTemplate x:DataType="models:Entry">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="{x:Bind Title}"
+                                           VerticalAlignment="Center" />
+                                <Button Content="×"
+                                        Command="{Binding ViewModel.RemoveCitationCommand, ElementName=CreateEntryRoot}"
+                                        CommandParameter="{x:Bind}" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </ItemsRepeater.ItemTemplate>
+                </ItemsRepeater>
+            </StackPanel>
+
+            <ItemsRepeater ItemsSource="{x:Bind ViewModel.DraftAnswers}">
+                <ItemsRepeater.Layout>
+                    <StackLayout Orientation="Vertical"/>
+                </ItemsRepeater.Layout>
+                <ItemsRepeater.ItemTemplate>
+                    <DataTemplate x:DataType="viewmodels:AnswerDraftItem">
+                        <Border>
+                            <StackPanel>
+                                <TextBox Header="Prompt"
+                                         Text="{x:Bind Prompt, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                <TextBox AcceptsReturn="True"
+                                         TextWrapping="Wrap"
+                                         PlaceholderText="Write your response..."
+                                         Text="{x:Bind Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock>
+                                        <Run Text="Words: " />
+                                        <Run Text="{x:Bind WordCount, Mode=OneWay}" />
+                                    </TextBlock>
+                                    <TextBlock>
+                                        <Run Text="Min Words: " />
+                                        <Run Text="{x:Bind MinWordCount}" />
+                                    </TextBlock>
+                                    <TextBlock>
+                                        <Run Text="Completion Points: " />
+                                        <Run Text="{x:Bind PointsForCompletion}" />
+                                    </TextBlock>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsRepeater.ItemTemplate>
+            </ItemsRepeater>
+
+        </StackPanel>
+    </ScrollViewer>
+</Page>
