@@ -23,14 +23,16 @@ public class EfTemplateRepository : ITemplateRepository
         await using var db = await _factory.CreateDbContextAsync();
         if (includeArchived)
         {
-            return await db.Templates.AsNoTracking().ToListAsync();
+            return await db.Templates.AsNoTracking().Include(t => t.Fields).ToListAsync();
         }
-        return await db.Templates.AsNoTracking().Where(t => t.IsArchived == false).ToListAsync();
+        return await db.Templates.AsNoTracking().Include(t => t.Fields).Where(t => t.IsArchived == false).ToListAsync();
     }
     public async Task<Template?> GetByIdAsync(Guid id) 
     {
         await using var db = await _factory.CreateDbContextAsync();
-        return await db.Templates.AsNoTracking().FirstOrDefaultAsync(t => t.Id == id);
+        //didnt write .Include(t => t.Fields) before
+        //caused massive headache where i was convinced that everything was broken as the fields were always empty
+        return await db.Templates.AsNoTracking().Include(t => t.Fields).FirstOrDefaultAsync(t => t.Id == id);
 
     }
     public async Task AddAsync(Template template) 
