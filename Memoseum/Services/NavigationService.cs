@@ -12,6 +12,7 @@ public interface INavigationService
     void NavigateToCreateEntry();
     void NavigateToCreateTemplate();
     void NavigateToSettings();
+    void NavigateToAdvancedSearch();
     void GoBack();
 }
 
@@ -44,6 +45,10 @@ public class NavigationService : INavigationService
     public void NavigateToSettings()
     {
         _frame?.Navigate(typeof(SettingsPage));
+    }
+    public void NavigateToAdvancedSearch()
+    {
+        _frame?.Navigate(typeof(AdvancedSearchPage));
     }
 
     public void GoBack()

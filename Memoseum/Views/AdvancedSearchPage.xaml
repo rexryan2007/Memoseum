@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Page x:Name="AdvancedSearchRoot"
+      x:Class="Memoseum.Views.AdvancedSearchPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+      xmlns:models="using:Memoseum.Models"
+      xmlns:viewmodels="using:Memoseum.ViewModels"
+      mc:Ignorable="d"
+      Loaded="Page_Loaded">
+
+    <ScrollViewer>
+        <StackPanel>
+            <Button Content="← Back"
+                    Command="{x:Bind ViewModel.GoBackCommand}" />
+            <Button Content="Open Entry"
+                    Command="{x:Bind ViewModel.NavigateToEntryCommand}" />
+            <Button Content="Accept"
+                    Command="{x:Bind ViewModel.AcceptTagCommand}" />
+            <Button Content="Reject"
+                    Command="{x:Bind ViewModel.RejectTagCommand}" />
+            <StackPanel>
+                <TextBlock Text="{x:Bind ViewModel.PresentedTag.Name, Mode=OneWay}" />
+                <ListView ItemsSource="{x:Bind ViewModel.MatchingEntries}"
+                          SelectedItem="{x:Bind ViewModel.SelectedEntry, Mode=TwoWay}">
+                    <ListView.ItemTemplate>
+                        <DataTemplate x:DataType="viewmodels:EntryListItem">
+                            <StackPanel>
+                                <TextBlock Text="{x:Bind Entry.Title}" />
+                                <TextBlock Text="{x:Bind CreatedAtLocal}" />
+                                <ItemsRepeater ItemsSource="{x:Bind Entry.Tags, Mode=OneWay}">
+                                    <ItemsRepeater.Layout>
+                                        <StackLayout Orientation="Horizontal" />
+                                    </ItemsRepeater.Layout>
+                                    <ItemsRepeater.ItemTemplate>
+                                        <DataTemplate x:DataType="models:Tag">
+                                            <TextBlock Text="{x:Bind Name}" />
+                                        </DataTemplate>
+                                    </ItemsRepeater.ItemTemplate>
+                                </ItemsRepeater>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ListView.ItemTemplate>
+                </ListView>
+
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</Page>

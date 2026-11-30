@@ -66,6 +66,9 @@
     <ProjectReference Include="..\Memoseum.Data\Memoseum.Data.csproj" />
   </ItemGroup>
   <ItemGroup>
+    <Page Update="Views\AdvancedSearchPage.xaml">
+      <SubType>Designer</SubType>
+    </Page>
     <Page Update="Views\CreateTemplatePage.xaml">
       <Generator>MSBuild:Compile</Generator>
     </Page>

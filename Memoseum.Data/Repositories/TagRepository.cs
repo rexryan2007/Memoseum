@@ -1,6 +1,8 @@
 ﻿using Memoseum.Data;
 using Memoseum.Models;
 using Microsoft.EntityFrameworkCore;
+using System.Collections.ObjectModel;
+using System.Diagnostics;
 
 public interface ITagRepository
 {
@@ -8,6 +10,7 @@ public interface ITagRepository
     Task<List<Tag>> SearchAsync(string prefix);
     Task<Tag> GetOrAddAsync(string name);
     Task RenameAsync(Guid id, string newName);
+    Tag? GetDivisiveTag(List<Entry> entries, ObservableCollection<Tag> tags);
 }
 
 public class EfTagRepository : ITagRepository
@@ -21,7 +24,7 @@ public class EfTagRepository : ITagRepository
     public async Task<List<Tag>> GetAllAsync()
     {
         await using var db = await _factory.CreateDbContextAsync();
-        return await db.Tags.AsNoTracking().OrderBy(t => t.Name).ToListAsync();
+        return await db.Tags.AsNoTracking().Include(t => t.Entries).OrderBy(t => t.Name).ToListAsync();
     }
     public async Task<List<Tag>> SearchAsync(string prefix)
     {
@@ -70,5 +73,31 @@ public class EfTagRepository : ITagRepository
         }
         tag.Name = newName;
         await db.SaveChangesAsync();
+    }
+
+    public Tag? GetDivisiveTag(List<Entry> entries, ObservableCollection<Tag> tags)
+    {
+        if (tags.Count == 0 || entries.Count == 0)
+        {
+            return null;
+        }
+        if (tags.Count == 1)
+        {
+            return tags[0];
+        }
+        List<Guid> entryIds = entries.Select(t => t.Id).ToList();
+        Tag presentedTag = tags[0];
+        double minimumDifference = Math.Abs(presentedTag.Entries.Count/entries.Count - 0.5);
+
+        foreach (Tag tag in tags)
+        {
+            List<Entry> filteredEntries = tag.Entries.Where(t => entryIds.Contains(t.Id)).ToList();
+            if (Math.Abs((double)filteredEntries.Count/entries.Count - 0.5) < minimumDifference)
+            {
+                minimumDifference = Math.Abs((double)filteredEntries.Count/entries.Count - 0.5);
+                presentedTag = tag;
+            }
+        }
+        return presentedTag;
     }
 }

@@ -51,6 +51,7 @@ namespace Memoseum
             services.AddTransient<SettingsViewModel>();
             services.AddTransient<CreateEntryViewModel>();
             services.AddTransient<CreateTemplateViewModel>();
+            services.AddTransient<AdvancedSearchViewModel>();
             Services = services.BuildServiceProvider();
         }
 

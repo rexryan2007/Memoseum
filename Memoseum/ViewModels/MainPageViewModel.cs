@@ -194,4 +194,10 @@ public partial class MainPageViewModel : ObservableObject
     {
         _navigationService.NavigateToSettings();
     }
+
+    [RelayCommand]
+    private void NavigateToAdvancedSearch()
+    {
+        _navigationService.NavigateToAdvancedSearch();
+    }
 }

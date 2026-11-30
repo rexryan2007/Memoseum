@@ -22,6 +22,8 @@
                     Command="{x:Bind ViewModel.NavigateToCreateTemplateCommand}" />
             <Button Content="Settings"
                     Command="{x:Bind ViewModel.NavigateToSettingsCommand}" />
+            <Button Content="Advanced Search"
+                    Command="{x:Bind ViewModel.NavigateToAdvancedSearchCommand}" />
         </StackPanel>
         <TextBox PlaceholderText="New tag name"
                  Text="{x:Bind ViewModel.TagName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
