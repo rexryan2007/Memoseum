@@ -14,7 +14,8 @@ I regularly conceive ideas, reflect on events, and draw conclusions, yet I const
 - **Citation of previous entries:** reference earlier entries from a new one, so ideas build on each other.
 - **Incentivization:** journaling streaks, metrics, and insight points awarded for word count or for filling out the sections of a template.
 
-The app follows the MVVM pattern. Pages/views bind to ViewModels, which call a set of services (entries, tags, templates, insights). The services use a single repository, which is the only code that talks to the SQLite database.
+The app follows the MVVM pattern. Pages/views bind to ViewModels, which call a set of services (entries, tags, templates, insights). The services use multiple* repositories, which are the only code that talks to the SQLite database.
+*The diagram below is not completely accurate anymore. Several repositories were made, not just one.
 
 ![System diagram](System_Diagram.png)
 
@@ -23,7 +24,7 @@ The app follows the MVVM pattern. Pages/views bind to ViewModels, which call a s
 - **Language:** C#
 - **UI framework:** WinUI 3
 - **Architecture:** MVVM (MVVM toolkit library)
-- **Database:** SQLite
+- **Database:** SQLite (EF Core)
 - **External tools:** Visual Studio 2026 Insiders Edition, Git, GitHub
 
 
@@ -32,12 +33,21 @@ The app follows the MVVM pattern. Pages/views bind to ViewModels, which call a s
 Planned for V2.0 and later:
 
 - [ ] Node graph display of entries and their connections
-- [ ] Advanced search functionality
+- [x] Advanced search functionality
 - [ ] Attach media and music to journal entries
 - [ ] Journal sharing
 - [ ] Database encryption with a personal, user-made key
 - [ ] Analysis of the metrics (for example, which tag is least frequent this month)
 - [ ] Intelligent time capsule: resurface previous entries with tags similar to the one being written
+
+## Instructions
+Clone the repository
+Make sure you have net 10.0 installed
+Install visual studio (i use 2026) with the WinUI desktop workload
+Simply run the project with f5 or dotnet run
+
+## Video
+https://youtu.be/0KLpBsGak1E
 
 ## Author
 
